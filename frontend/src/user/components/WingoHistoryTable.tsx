@@ -5,6 +5,7 @@ import {
   useReactTable,
   flexRender,
 } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import {
   Table,
   TableHeader,
@@ -13,38 +14,48 @@ import {
   TableBody,
   TableCell,
 } from "@/components/ui/table";
-import { CircleArrowRight } from "lucide-react";
+
 import lion from "../../assets/png/lion.png";
 import { TbArrowBigLeftFilled, TbArrowBigRightFilled } from "react-icons/tb";
+import { useSearch, useNavigate } from "@tanstack/react-router";
+import { wingoGameRoute } from "@/routes/user/wingoGameRoute";
+
+// Define the shape of your data
+type HistoryItem = {
+  period: string;
+  result: number;
+};
+
+type WingoHistoryResponse = {
+  history: HistoryItem[];
+  totalPages: number;
+};
 
 const WingoHistoryTable: React.FC = () => {
-  const fetchWingoHistory = async () => {
-    const response = await fetch("http://localhost:3000/wingo-history", {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      // credentials: "include", // use if needed
-    });
+  const { page } = useSearch({ from: wingoGameRoute.id });
+  // const page = Number(search.page) || 1;
 
-    if (!response.ok) {
-      throw new Error("Network response was not ok");
-    }
+  const navigate = useNavigate();
 
+  const fetchWingoHistory = async (): Promise<WingoHistoryResponse> => {
+    const response = await fetch(
+      `http://localhost:3000/wingo-history?page=${page}`
+    );
+    if (!response.ok) throw new Error("Network response was not ok");
     return response.json();
   };
 
-  const {
-    data = [],
-    isError,
-    isLoading,
-  } = useQuery({
-    queryKey: ["wingo"],
-    queryFn: fetchWingoHistory,
-    refetchOnWindowFocus: true,
-  });
+  const { data, isError, isLoading } =
+    useQuery<WingoHistoryResponse>({
+      queryKey: ["wingo", page],
+      queryFn: fetchWingoHistory,
+      refetchOnWindowFocus: true,
+    });
 
-  const columns = [
+  const totalPages = data?.totalPages ?? 1;
+  const history = data?.history ?? [];
+
+  const columns: ColumnDef<HistoryItem>[] = [
     {
       accessorKey: "period",
       header: "Period",
@@ -69,15 +80,19 @@ const WingoHistoryTable: React.FC = () => {
   ];
 
   const table = useReactTable({
-    data,
+    data: history,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
 
+  const goToPage = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      navigate({ search: { page: newPage } });
+    }
+  };
+
   if (isLoading) return <div>Loading...</div>;
   if (isError) return <div>Error loading data.</div>;
-
-  console.log(data);
 
   return (
     <>
@@ -92,21 +107,22 @@ const WingoHistoryTable: React.FC = () => {
         <div className="absolute left-1/2 -translate-x-1/2 -top-9 text-xl text-purple-600">
           <span className="text-center">Fancy Table</span>
         </div>
-        <img
-          className="absolute -top-14 -right-8 w-16 "
-          src={lion}
-          alt="lion"
-        />
+
+        <img className="absolute -top-14 -right-8 w-16" src={lion} alt="lion" />
+
         <div className="w-full overflow-x-auto rounded-lg">
           <Table className="sm:mx-auto sm:w-full sm:max-w-sm text-white">
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
+                <TableRow
+                  key={headerGroup.id}
+                  className="drop-shadow-[0px_1px_0_#0e2a47]"
+                >
                   {headerGroup.headers.map((header) => (
                     <TableHead
                       key={header.id}
                       colSpan={header.colSpan}
-                      className="text-indigo-300 text-lg text-center"
+                      className="text-yellow-300 text-lg text-center drop-shadow-[0px_1px_0_grey]"
                     >
                       {flexRender(
                         header.column.columnDef.header,
@@ -120,9 +136,15 @@ const WingoHistoryTable: React.FC = () => {
 
             <TableBody>
               {table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow
+                  key={row.id}
+                  className="drop-shadow-[1px_1px_0_#0e2a47]"
+                >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="text-xs text-center">
+                    <TableCell
+                      key={cell.id}
+                      className="text-xs text-center drop-shadow-[0px_1px_0_grey]"
+                    >
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
@@ -135,26 +157,29 @@ const WingoHistoryTable: React.FC = () => {
           </Table>
         </div>
       </div>
-      <div className="w-full flex justify-between items-center px-2">
-        <span className="flex items-center drop-shadow-[1px_1px_0_grey]">
-          <TbArrowBigLeftFilled
-            className="text-white drop-shadow-[px_1px_0_#0e2a47]"
-            size={44}
-          />
-          <span className="text-white drop-shadow-[px_1px_0_#0e2a47]">
-            PREV
-          </span>
+      {/* Pagination Controls */}
+      <div className="w-full flex justify-between items-center px-2 mt-4">
+        <button
+          onClick={() => goToPage(page - 1)}
+          disabled={page <= 1}
+          className="flex items-center drop-shadow-[1px_1px_0_grey]"
+        >
+          <TbArrowBigLeftFilled size={44} className="text-white" />
+          <span className="text-white">PREV</span>
+        </button>
+
+        <span className="text-yellow-400">
+          Page {page} of {totalPages}
         </span>
-        <span className="flex items-center drop-shadow-[1px_1px_0_grey]">
-          <span className="text-white drop-shadow-[px_1px_0_#0e2a47]">
-            {" "}
-            NEXT
-          </span>
-          <TbArrowBigRightFilled
-            className="text-white drop-shadow-[px_1px_0_#0e2a47]"
-            size={44}
-          />
-        </span>
+
+        <button
+          onClick={() => goToPage(page + 1)}
+          disabled={page >= totalPages}
+          className="flex items-center drop-shadow-[1px_1px_0_grey]"
+        >
+          <span className="text-white">NEXT</span>
+          <TbArrowBigRightFilled size={44} className="text-white" />
+        </button>
       </div>
     </>
   );

@@ -29,6 +29,7 @@ import NeuButton from "@/components/ui/NeuButton";
 import { motion } from "framer-motion";
 import WingoHistoryTable from "../components/WingoHistoryTable";
 import React from "react";
+import logo from "../../assets/logo.png";
 
 const timeLabels = ["30 Sec", "1 Min", "3 Min", "5 Min"];
 const ballIcons = [rvIcon, g3Icon, r4Icon, gvIcon];
@@ -227,6 +228,16 @@ function Wingo() {
       <WingoResultModal duration={durations[activeIndex]} />
 
       <div className="relative flex flex-col justify-center items-center gap-4 mx-2 font-paytone sm:mx-auto sm:w-full sm:max-w-sm">
+        <header className="flex self-start items-center font-bold text-xl text-[#FBD206] drop-shadow-[0px_0px_1px_black]">
+          <Link to="/home">
+            <img
+              className="mx-auto h-16 w-auto drop-shadow-[0px_2px_0_navy]"
+              src={logo}
+              alt="company-brand"
+            />
+          </Link>
+          <span className="drop-shadow-[0px_1px_0_#d6b613e5]">Clash Club</span>
+        </header>
         <WingoBetModal
           isOpen={showModal}
           // timer={seconds}
@@ -239,7 +250,7 @@ function Wingo() {
           setShowModal={setShowModal}
         />
         <div
-          className="w-full flex flex-col items-center justify-between gap-4 text-center bg-cover bg-center mb-3 p-4 mt-4 text-white bg-regal-blue  border-[#8BC2FC] rounded-4xl border-[1rem]"
+          className="w-full flex flex-col items-center justify-between gap-4 text-center bg-cover bg-center mb-3 p-4 text-white bg-regal-blue  border-[#8BC2FC] rounded-4xl border-[1rem]"
           style={{
             boxShadow:
               "inset 0 2px 0px rgba(0, 255, 255, 0.5), inset 0 -2px 0px rgba(0, 255, 255, 0.5)",
@@ -560,13 +571,13 @@ function Wingo() {
         {/* Tabs */}
         <div className="w-full flex justify-between items-center">
           <button
-            className="bg-blue-600 text-white text-lg border-none px-3 py-2 rounded-md drop-shadow-[3px_3px_0_#1E1D5F]"
+            className="bg-blue-600 text-white text-lg border-none px-3 py-2 rounded-md drop-shadow-[3px_3px_0_#1E1D5F] transition-all hover:drop-shadow-none hover:translate-x-[3px] hover:translate-y-[3px]"
             // onClick={() => setActiveTab("history")}
           >
             Game History
           </button>
           <button
-            className="text-white text-lg px-3 py-2 border-none w-1/2 rounded-md drop-shadow-[3px_3px_0_black]"
+            className="text-white text-lg px-3 py-2 border-none w-1/2 rounded-md drop-shadow-[3px_3px_0_black] transition-all hover:drop-shadow-none hover:translate-x-[3px] hover:translate-y-[3px]"
             style={{ backgroundColor: "rgb(29, 24, 97)" }}
             // onClick={() => setActiveTab("bets")}
           >

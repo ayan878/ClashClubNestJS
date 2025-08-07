@@ -25,7 +25,6 @@ const colorGameTree = colorGameRoute.addChildren([wingoGameRoute]);
 
 // Add all top-level children to root
 export const routeTree = rootRoute.addChildren([
-  // colorGameRoute,
   colorGameTree,
   indexRoute,
   homeRoute,

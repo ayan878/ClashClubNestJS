@@ -1,6 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { Link,useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
+import logo from "../../assets/logo.png";
+
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -75,7 +77,7 @@ function Login() {
       <div className="sm:mx-auto sm:w-full sm:max-w-sm">
         <img
           className="mx-auto h-10 w-auto"
-          src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
+          src={logo}
           alt="Your Company"
           onClick={() => navigate({ to: "/color-game/wingo-game" })}
         />

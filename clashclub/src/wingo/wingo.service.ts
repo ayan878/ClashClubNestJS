@@ -232,14 +232,24 @@ export class WingoService {
     }
   }
 
-  async getWingoHistory(limit: number = 20): Promise<any[]> {
+  async getWingoHistory(
+    page: number = 1,
+    limit: number = 10,
+  ): Promise<{ history: any[]; totalPages: number }> {
+    const offset = (page - 1) * limit;
+
     const [history] = await this.databaseService
       .getPool()
       .query<
-        [RowDataPacket]
-      >('SELECT * FROM wingo ORDER BY time DESC LIMIT ?', [limit]);
-    console.log('histroy:', history);
+        RowDataPacket[]
+      >('SELECT * FROM wingo ORDER BY time DESC LIMIT ? OFFSET ?', [limit, offset]);
 
-    return history;
+    const [[{ count }]] = await this.databaseService
+      .getPool()
+      .query<RowDataPacket[]>('SELECT COUNT(*) as count FROM wingo');
+
+    const totalPages = Math.ceil(count / limit);
+
+    return { history, totalPages };
   }
 }
