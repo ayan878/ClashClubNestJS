@@ -1,6 +1,7 @@
 // database.service.ts
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { createPool, Pool } from 'mysql2/promise';
+import { User } from 'src/user/user.entity';
 
 @Injectable()
 export class DatabaseService implements OnModuleInit {

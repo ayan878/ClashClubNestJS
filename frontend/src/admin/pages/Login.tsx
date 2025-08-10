@@ -1,8 +1,8 @@
 import { useForm } from "@tanstack/react-form";
-import { Link,useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import logo from "../../assets/logo.png";
-
+import { useState } from "react";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -15,8 +15,88 @@ const loginSchema = z.object({
     ),
 });
 
+type LoginSchema = z.infer<typeof loginSchema>;
+
+interface LoginData {
+  email: string;
+  password: string;
+}
+
 function Login() {
+  const [isDemo, setIsDemo] = useState<Boolean>(false);
   const navigate = useNavigate();
+
+  // const handleSubmit = async (data: LoginSchema) => {
+  //   // e.preventDefault();
+  //   const payload: LoginData = {
+  //     email: data.email,
+  //     password: data.password,
+  //   };
+  //   try {
+  //     const res = await fetch("http://localhost:3000/login", {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       credentials: "include",
+  //       body: JSON.stringify(payload),
+  //     });
+
+  //     if (!res.ok) throw new Error("Invalid credentials");
+
+  //     const result = await res.json();
+
+  //     const role = result.user.role;
+
+  //     if (role === "admin") {
+  //       navigate({ to: "/admin" });
+  //     } else {
+  //       navigate({ to: "/client" });
+  //     }
+  //   } catch (err: any) {
+  //     console.error(err.message || "Login failed");
+  //   }
+  // };
+
+  const handleSubmit = async (data: LoginSchema) => {
+    const payload: LoginData = {
+      email: data.email,
+      password: data.password,
+    };
+    console.log("Sending login payload:", payload);
+
+    try {
+      const res = await fetch("http://localhost:3000/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+
+      console.log("Response status:", res.status);
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error("Login failed response text:", errorText);
+        throw new Error("Invalid credentials");
+      }
+
+      const result = await res.json();
+      console.log("Login successful, response:", result);
+
+      const role = result.user.role;
+
+      if (role === "admin") {
+        navigate({ to: "/admin" });
+      } else {
+        navigate({ to: "/color-game/wingo-game" });
+      }
+    } catch (err: any) {
+      console.error(err.message || "Login failed");
+    }
+  };
 
   const form = useForm({
     defaultValues: {
@@ -25,15 +105,16 @@ function Login() {
     },
     onSubmit: async (values) => {
       console.log(values);
-
       if (
         values.value.email === "ayanraza197@gmail.com" &&
         values.value.password === "Ayan123@"
       ) {
-        navigate({ to: "/user/game/avitor" });
-      } else {
+        // navigate({ to: "/user/game/avitor" });
+        navigate({ to: "/home" });
+      } else if (isDemo) {
         alert("Invalid credentials");
       }
+      await handleSubmit(values.value);
     },
   });
 
@@ -185,6 +266,7 @@ function Login() {
               form.setFieldValue("email", "ayanraza197@gmail.com");
               form.setFieldValue("password", "Ayan123@");
               form.handleSubmit();
+              setIsDemo(true);
             }}
             className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           >
@@ -195,7 +277,7 @@ function Login() {
         <p className="mt-10 text-center text-sm text-gray-500">
           Not a member?{" "}
           <Link
-            href="/register"
+            to="/register"
             className="font-semibold leading-6 text-indigo-600 hover:text-indigo-500"
           >
             Sign Up

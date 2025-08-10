@@ -5,8 +5,10 @@ import { MoveRight } from "lucide-react";
 import React from "react";
 import logo from "../../assets/logo.png";
 
+
 const signUpSchema = z
   .object({
+    email: z.string().email("Invalid email address"),
     phone: z.string().regex(/^\d{10}$/, "Phone must be exactly 10 digits"),
     password: z
       .string()
@@ -29,11 +31,98 @@ const signUpSchema = z
     message: "Passwords do not match",
   });
 
-function SignUp() {
+type SignUpSchemaType = z.infer<typeof signUpSchema>;
+
+export default function SignUp() {
   const navigate = useNavigate();
+
+  // const onHandleSubmit = async (data: SignUpSchemaType) => {
+  //   const payload = {
+  //     email: data.email,
+  //     phone: data.phone,
+  //     password: data.password,
+  //     inviteCode: data.inviteCode,
+  //     verificationCode: data.verificationCode,
+  //     policy: data.policy,
+  //   };
+  //   try {
+  //     const resposnse = await fetch(`http://localhost:3000/signup`, {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       credentials: "include",
+  //       body: JSON.stringify(payload),
+  //     });
+  //     if (!resposnse.ok) {
+  //       const errorText = await resposnse.text();
+  //       console.error("Sign Up failed response text:", errorText);
+  //       throw new Error("Invalid credentials");
+  //     }
+  //     console.log("Form values:", data);
+  //     if (data.phone && data.verificationCode === "123456") {
+  //       navigate({ to: "/user/game/avitor" });
+  //     } else {
+  //       alert("Invalid phone or verification code");
+  //     }
+  //   } catch (error: any) {
+  //     console.error(error);
+  //   }
+  // };
+
+  const onHandleSubmit = async (data: SignUpSchemaType) => {
+    const payload = {
+      email: data.email,
+      phone: data.phone,
+      password: data.password,
+      inviteCode: data.inviteCode,
+      verificationCode: data.verificationCode,
+      policy: data.policy,
+    };
+
+    try {
+      const response = await fetch(`http://localhost:3000/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        // Try to parse error details from server response
+        let errorMessage = "Sign Up failed";
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorMessage;
+        } catch {
+          // fallback to text
+          const errorText = await response.text();
+          if (errorText) errorMessage = errorText;
+        }
+        console.error("Sign Up failed:", errorMessage);
+        alert(errorMessage);
+        return; // stop further processing
+      }
+
+      console.log("Form values:", data);
+
+      // Check phone and verification code only after successful server response
+      if (data.phone && data.verificationCode === "123456") {
+        navigate({ to: "/user/game/avitor" });
+      } else {
+        alert("Invalid phone or verification code");
+      }
+    } catch (error: any) {
+      console.error("Network or unexpected error:", error);
+      alert("Something went wrong. Please try again later.");
+    }
+  };
 
   const form = useForm({
     defaultValues: {
+      email: "",
       phone: "",
       password: "",
       confirmPassword: "",
@@ -44,18 +133,19 @@ function SignUp() {
     validators: {
       onBlur: signUpSchema,
     },
-    onSubmit: async ({ value }) => {
-      try {
-        console.log("Form values:", value);
-        if (value.phone && value.verificationCode === "123456") {
-          navigate({ to: "/user/game/avitor" });
-        } else {
-          alert("Invalid phone or verification code");
-        }
-      } catch (error) {
-        alert("An error occurred during registration");
-      }
-    },
+    // onSubmit: async ({ value }) => {
+    //   try {
+    //     console.log("Form values:", value);
+    //     if (value.phone && value.verificationCode === "123456") {
+    //       navigate({ to: "/user/game/avitor" });
+    //     } else {
+    //       alert("Invalid phone or verification code");
+    //     }
+    //   } catch (error) {
+    //     alert("An error occurred during registration");
+    //   }
+    // },
+    onSubmit: onHandleSubmit,
   });
 
   return (
@@ -75,6 +165,41 @@ function SignUp() {
             form.handleSubmit();
           }}
         >
+          <form.Field
+            name="email"
+            // validators={{
+            //   onBlur: signUpSchema,
+            // }}
+            children={(field) => (
+              <div className="relative">
+                <input
+                  id="email"
+                  type="email"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  className="peer block w-full rounded-md border border-gray-300 bg-white px-3 pt-3 pb-1.5 text-sm text-gray-900 placeholder-transparent focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600"
+                  placeholder="Email address"
+                />
+                <label
+                  htmlFor="email"
+                  className={`absolute left-3 transition-all text-sm text-gray-500 peer-focus:text-indigo-600 
+                    ${
+                      field.state.value
+                        ? "-top-2.5 text-sm bg-white"
+                        : "top-2 text-base text-gray-400 peer-focus:-top-2.5 peer-focus:bg-white peer-focus:text-sm peer-focus:text-indigo-600"
+                    }`}
+                >
+                  Email
+                </label>
+                {field.state.meta.errors?.length > 0 && (
+                  <div className="mt-1 text-sm text-red-600">
+                    {field.state.meta.errors[0].message}
+                  </div>
+                )}
+              </div>
+            )}
+          />
           {/* Phone input */}
           <form.Field
             name="phone"
@@ -340,5 +465,3 @@ function SignUp() {
     </div>
   );
 }
-
-export default SignUp;

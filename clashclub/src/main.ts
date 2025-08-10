@@ -14,8 +14,9 @@ async function bootstrap() {
   );
 
   app.enableCors({
-    origin: ['http://localhost:5173'], // frontend port (e.g., Vite)
+    origin: ['http://localhost:5173'],
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true,
   });
 
   // ✅ Register global validation + type transformation
@@ -24,7 +25,7 @@ async function bootstrap() {
       whitelist: true, // strip extra properties
       transform: true, // auto transform plain objects to DTO instances
       transformOptions: {
-        enableImplicitConversion: true, // 🔥 important for query/body param types
+        enableImplicitConversion: true,
       },
     }),
   );
